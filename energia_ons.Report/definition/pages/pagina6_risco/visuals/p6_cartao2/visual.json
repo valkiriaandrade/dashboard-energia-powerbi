@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "p6_cartao2",
+  "position": {
+    "x": 666.66666666666663,
+    "y": 100,
+    "z": 11,
+    "height": 150,
+    "width": 586.66666666666663,
+    "tabOrder": 11
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Desvio padrão separadas R$ mi"
+                }
+              },
+              "queryRef": "_Medidas.Desvio padrão separadas R$ mi",
+              "nativeQueryRef": "Desvio padrão separadas R$ mi",
+              "displayName": "Desvio padrão das usinas separadas (R$ mi/mês)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

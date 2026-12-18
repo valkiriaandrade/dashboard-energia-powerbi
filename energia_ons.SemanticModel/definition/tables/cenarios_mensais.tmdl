@@ -1,0 +1,88 @@
+table cenarios_mensais
+	lineageTag: 089a398c-5baf-4e10-8b4a-655def517445
+
+	column mes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 56750772-517e-49a2-99fe-2a9771150678
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column horas
+		dataType: int64
+		formatString: 0
+		lineageTag: d40cd060-490e-4c64-81c3-435a95dcf61f
+		summarizeBy: sum
+		sourceColumn: horas
+
+		annotation SummarizationSetBy = Automatic
+
+	column pld_se
+		dataType: double
+		lineageTag: d505f902-b772-4aa7-bdd2-f9aa68afba05
+		summarizeBy: sum
+		sourceColumn: pld_se
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pld_ne
+		dataType: double
+		lineageTag: 6444d10a-374b-4294-9877-1ac488e6f827
+		summarizeBy: sum
+		sourceColumn: pld_ne
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gsf
+		dataType: double
+		lineageTag: 248da41f-9692-4770-90eb-20ed49236cf2
+		summarizeBy: sum
+		sourceColumn: gsf
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fc_potencial
+		dataType: double
+		lineageTag: 6c1634cc-38c2-447a-9941-221c644b5e11
+		summarizeBy: sum
+		sourceColumn: fc_potencial
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pct_corte
+		dataType: double
+		lineageTag: db2e25ee-a4be-40e3-a31d-afca4cecee5d
+		summarizeBy: sum
+		sourceColumn: pct_corte
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition cenarios_mensais = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\dados\dashboard-energia-powerbi\dados\energia_ons.xlsx"), null, true),
+				    cenarios_mensais_Sheet = Fonte{[Item="cenarios_mensais",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(cenarios_mensais_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"mes", type date}, {"horas", Int64.Type}, {"pld_se", type number}, {"pld_ne", type number}, {"gsf", type number}, {"fc_potencial", type number}, {"pct_corte", type number}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

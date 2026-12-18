@@ -1,0 +1,74 @@
+table preco_mensal
+	lineageTag: 84d4855f-49de-4ea8-854a-4e83e395ceda
+
+	column id_subsistema
+		dataType: string
+		lineageTag: 1b8f3311-ef0a-40ce-8386-5ad62e3ab590
+		summarizeBy: none
+		sourceColumn: id_subsistema
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 9b31a0e2-5bac-441e-a637-613729e931fc
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column cmo_medio_rs_mwh
+		dataType: double
+		lineageTag: 87dc926f-0dfb-4206-a524-bbf86fcd98c0
+		summarizeBy: sum
+		sourceColumn: cmo_medio_rs_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pld_rs_mwh
+		dataType: double
+		lineageTag: 658cfbb1-a9ea-4326-85d5-e32a8731bf3a
+		summarizeBy: sum
+		sourceColumn: pld_rs_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pld_piso_rs_mwh
+		dataType: string
+		lineageTag: 2d246948-96e0-48bd-9bef-6a94fe62bf07
+		summarizeBy: none
+		sourceColumn: pld_piso_rs_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+	column pld_no_piso
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b8a9719f-9524-40f8-b379-58f1a467489f
+		summarizeBy: none
+		sourceColumn: pld_no_piso
+
+		annotation SummarizationSetBy = Automatic
+
+	partition preco_mensal = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\dados\dashboard-energia-powerbi\dados\energia_ons.xlsx"), null, true),
+				    preco_mensal_Sheet = Fonte{[Item="preco_mensal",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(preco_mensal_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id_subsistema", type text}, {"mes", type date}, {"cmo_medio_rs_mwh", type number}, {"pld_rs_mwh", type number}, {"pld_piso_rs_mwh", type any}, {"pld_no_piso", type logical}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

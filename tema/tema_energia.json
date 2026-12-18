@@ -1,0 +1,15 @@
+{
+  "name": "Energia SIN",
+  "dataColors": ["#1F5A96", "#C0504D", "#2E9E6B", "#E8A33D", "#7A5195", "#5B6770", "#4FA3D9", "#B07AA1"],
+  "background": "#FFFFFF",
+  "foreground": "#1F2933",
+  "tableAccent": "#1F5A96",
+  "good": "#2E9E6B",
+  "neutral": "#E8A33D",
+  "bad": "#C0504D",
+  "textClasses": {
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 13, "color": "#1F2933"},
+    "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 26, "color": "#1F5A96"},
+    "label": {"fontFace": "Segoe UI", "fontSize": 10, "color": "#5B6770"}
+  }
+}

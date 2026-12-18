@@ -1,0 +1,101 @@
+table backtest_curva
+	lineageTag: b15c4fc9-c49b-4813-b6ec-8d24a7d5a7c4
+
+	column origem
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 98ed6309-0840-40ad-bfb8-ff3d7ce3b660
+		summarizeBy: none
+		sourceColumn: origem
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column mes_alvo
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 5be6bcde-c75f-4c41-a6fb-06bf0359304b
+		summarizeBy: none
+		sourceColumn: mes_alvo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column horizonte
+		dataType: int64
+		formatString: 0
+		lineageTag: a40e21c6-e9e5-4dc1-8aba-aec86a8d5c7c
+		summarizeBy: sum
+		sourceColumn: horizonte
+
+		annotation SummarizationSetBy = Automatic
+
+	column pld_umido
+		dataType: double
+		lineageTag: 9a41e668-dc8d-4c62-9510-bcd886288e0e
+		summarizeBy: sum
+		sourceColumn: pld_umido
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pld_central
+		dataType: double
+		lineageTag: 4964b0af-de30-4557-bbbf-612fef86b711
+		summarizeBy: sum
+		sourceColumn: pld_central
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pld_seco
+		dataType: double
+		lineageTag: c341a2b1-0154-419a-971d-5fde9c28ada4
+		summarizeBy: sum
+		sourceColumn: pld_seco
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pld_persistencia
+		dataType: double
+		lineageTag: 58eb12d8-0477-4893-b4ce-6862ceab0526
+		summarizeBy: sum
+		sourceColumn: pld_persistencia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pld_realizado
+		dataType: double
+		lineageTag: c06bfc24-3358-45f5-86a2-8db760bbd42f
+		summarizeBy: sum
+		sourceColumn: pld_realizado
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition backtest_curva = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\dados\dashboard-energia-powerbi\dados\energia_ons.xlsx"), null, true),
+				    backtest_curva_Sheet = Fonte{[Item="backtest_curva",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(backtest_curva_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"origem", type date}, {"mes_alvo", type date}, {"horizonte", Int64.Type}, {"pld_umido", type number}, {"pld_central", type number}, {"pld_seco", type number}, {"pld_persistencia", type number}, {"pld_realizado", type number}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

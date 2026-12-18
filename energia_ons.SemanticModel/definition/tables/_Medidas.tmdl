@@ -1,0 +1,243 @@
+table _Medidas
+	lineageTag: e9a6810b-6f49-4961-ac4a-61cabe22c25a
+
+	measure 'Hidráulica GWh' = SUM ( painel_mensal[hidraulica_gwh] )
+		lineageTag: ae66ee66-fb4f-4647-a339-0d76327c6b50
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Térmica GWh' = SUM ( painel_mensal[termica_gwh] )
+		lineageTag: 015c29d5-bb48-4245-b017-a041417d693d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Eólica GWh' = SUM ( painel_mensal[eolica_gwh] )
+		formatString: 0
+		lineageTag: f214d084-4480-4eee-9bb9-071a7cee8216
+
+	measure 'Solar GWh' = SUM ( painel_mensal[solar_gwh] )
+		formatString: 0
+		lineageTag: 2cf6d91e-a6ef-4286-9175-20114025b114
+
+	measure 'Geração total GWh' = [Hidráulica GWh] + [Térmica GWh] + [Eólica GWh] + [Solar GWh]
+		lineageTag: 723ddd65-a4d7-4c7e-9758-5e5ad107639a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Eólica + Solar' = DIVIDE ( [Eólica GWh] + [Solar GWh], [Geração total GWh] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 26e8dcf8-d8f4-4225-84ed-722e5a042b85
+
+	measure '% Hidráulica' = DIVIDE ( [Hidráulica GWh], [Geração total GWh] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 328fe772-1061-4c86-a0d5-e084d53970c8
+
+	measure '% Térmica' = DIVIDE ( [Térmica GWh], [Geração total GWh] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: cf74bce9-f386-4567-8a6b-4fdc44ed4130
+
+	measure 'Carga GWh' = SUM ( painel_mensal[carga_gwh] )
+		lineageTag: 88570531-379a-4dd3-a0eb-7f6b817e6769
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Carga MWmed' = AVERAGEX ( VALUES ( painel_mensal[mes] ), CALCULATE ( SUM ( painel_mensal[carga_mwmed] ) ) )
+		lineageTag: 25f69248-b8ec-416d-9d8a-fe4559aa581f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Carga ano anterior GWh' = CALCULATE ( [Carga GWh], SAMEPERIODLASTYEAR ( dCalendario[Date] ) )
+		lineageTag: ead1d38f-f82b-4e21-9bcc-9de645875b42
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Crescimento da carga %' = DIVIDE ( [Carga GWh] - [Carga ano anterior GWh], [Carga ano anterior GWh] )
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 4e35e330-6249-479a-809f-1a52f62f60dc
+
+	measure 'MW adicionados' = SUM ( expansao_capacidade[mw_adicionado] )
+		formatString: 0
+		lineageTag: 790adc64-dd5f-4051-aa3e-3a6b485acf87
+
+	measure 'MW acumulados' = SUM ( expansao_capacidade[mw_acumulado] )
+		formatString: 0
+		lineageTag: 9f88c44c-e6d5-4204-beb9-7e33813bc565
+
+	measure 'GW adicionados' = DIVIDE ( [MW adicionados], 1000 )
+		formatString: 0.0 "GW"
+		lineageTag: 6fc439e4-3da5-4096-ad4a-86091763a038
+
+	measure 'EAR fim do mês %' = DIVIDE ( AVERAGE ( painel_mensal[ear_pct_fim_mes] ), 100 )
+		formatString: 0%
+		lineageTag: 33d1fa35-e574-4c10-8c05-fb88aa306324
+
+	measure 'CMO médio R$/MWh' = AVERAGE ( painel_mensal[cmo_medio_rs_mwh] )
+		formatString: "R$ "#,0
+		lineageTag: 72a5c648-12ff-4524-803e-a0aa6e0d9f8d
+
+	measure 'Correlação EAR × CMO' = VAR _t = FILTER ( painel_mensal, NOT ISBLANK ( painel_mensal[cmo_medio_rs_mwh] ) && NOT ISBLANK ( painel_mensal[ear_pct_fim_mes] ) ) VAR _mx = AVERAGEX ( _t, painel_mensal[ear_pct_fim_mes] ) VAR _my = AVERAGEX ( _t, painel_mensal[cmo_medio_rs_mwh] ) VAR _cov = SUMX ( _t, ( painel_mensal[ear_pct_fim_mes] - _mx ) * ( painel_mensal[cmo_medio_rs_mwh] - _my ) ) VAR _sx = SQRT ( SUMX ( _t, ( painel_mensal[ear_pct_fim_mes] - _mx ) ^ 2 ) ) VAR _sy = SQRT ( SUMX ( _t, ( painel_mensal[cmo_medio_rs_mwh] - _my ) ^ 2 ) ) RETURN DIVIDE ( _cov, _sx * _sy )
+		formatString: 0.00
+		lineageTag: f03676c1-05d9-4633-b4b5-df4194ea62cb
+
+	measure 'CMO mediano com EAR abaixo de 30%' = MEDIANX ( FILTER ( painel_mensal, NOT ISBLANK ( painel_mensal[ear_pct_fim_mes] ) && painel_mensal[ear_pct_fim_mes] < 30 && NOT ISBLANK ( painel_mensal[cmo_medio_rs_mwh] ) ), painel_mensal[cmo_medio_rs_mwh] )
+		formatString: "R$ "#,0
+		lineageTag: da719c3f-94ea-4666-b4ed-b0a2722ab259
+
+	measure 'CMO mediano com EAR acima de 70%' = MEDIANX ( FILTER ( painel_mensal, painel_mensal[ear_pct_fim_mes] > 70 && NOT ISBLANK ( painel_mensal[cmo_medio_rs_mwh] ) ), painel_mensal[cmo_medio_rs_mwh] )
+		formatString: "R$ "#,0
+		lineageTag: 1f099bcf-7e2a-413f-b6a3-e5ecaa57944c
+
+	measure 'Corte GWh' = SUM ( curtailment_usina_mes[corte_gwh] )
+		formatString: #,0
+		lineageTag: 87faffc6-fd77-47eb-b532-4bf41810b1a9
+
+	measure 'Gerado GWh' = SUM ( curtailment_usina_mes[geracao_gwh] )
+		formatString: #,0
+		lineageTag: 13a2ef9c-536a-4a51-bc93-887d55c2a6c9
+
+	measure 'Geração possível GWh' = [Gerado GWh] + [Corte GWh]
+		formatString: #,0
+		lineageTag: b51484d8-fd94-459d-93de-5797f9a9b954
+
+	measure '% Corte' = DIVIDE ( [Corte GWh], [Geração possível GWh] )
+		formatString: 0.0%
+		lineageTag: 06a18ac6-1faa-4b3b-8492-1b2701c052bb
+
+	measure '% Corte energético' = DIVIDE ( SUM ( curtailment_usina_mes[corte_energetico_gwh] ), [Corte GWh] )
+		formatString: 0%
+		lineageTag: 98638773-2b55-4fbf-a0bf-62681a80897d
+
+	measure 'Corte TWh' = DIVIDE ( [Corte GWh], 1000 )
+		formatString: 0.0 "TWh"
+		lineageTag: c8403e8b-d90f-4ed6-b657-e1be17136f89
+
+	measure 'Ranking usina por corte' = RANKX ( ALL ( curtailment_usina_mes[nom_usina], curtailment_usina_mes[fonte] ), [Corte GWh], , DESC, DENSE )
+		formatString: 0
+		lineageTag: b227654f-1ad0-4dcc-bc4b-275a2b3aeaf0
+
+	measure 'Corte top 10 GWh' = IF ( [Ranking usina por corte] <= 10, [Corte GWh] )
+		formatString: #,0
+		lineageTag: 6d836d34-d026-4b76-a50c-fb2cc8dfba2c
+
+	measure 'Carga líquida GW' = DIVIDE ( AVERAGE ( perfil_horario[carga_liquida_mw] ), 1000 )
+		formatString: 0.0
+		lineageTag: 72d4ef13-469d-4d8f-8ecf-91726a5a4693
+
+	measure 'Rampa 16h-19h GW' = DIVIDE ( CALCULATE ( AVERAGE ( perfil_horario[carga_liquida_mw] ), perfil_horario[hora] = 19 ) - CALCULATE ( AVERAGE ( perfil_horario[carga_liquida_mw] ), perfil_horario[hora] = 16 ), 1000 )
+		formatString: 0.0 "GW"
+		lineageTag: 12549c7f-5d56-4a12-b59a-c2a5b5d5bdcb
+
+	measure 'Meio-dia menos madrugada GW' = DIVIDE ( CALCULATE ( AVERAGE ( perfil_horario[carga_liquida_mw] ), perfil_horario[hora] = 12 ) - CALCULATE ( AVERAGE ( perfil_horario[carga_liquida_mw] ), perfil_horario[hora] = 3 ), 1000 )
+		formatString: +0.0 "GW";-0.0 "GW";0.0 "GW"
+		lineageTag: 72c4cd38-5b6d-45c7-909a-c25b45046acf
+
+	measure 'PLD médio R$/MWh' = AVERAGE ( preco_mensal[pld_rs_mwh] )
+		formatString: "R$ "#,0
+		lineageTag: 9308ed11-b548-49f5-bc47-fc76c8297593
+
+	measure 'CMO médio (preço) R$/MWh' = AVERAGE ( preco_mensal[cmo_medio_rs_mwh] )
+		formatString: "R$ "#,0
+		lineageTag: bca71b40-b4b8-4020-b427-312f9eb098c7
+
+	measure 'PLD SE R$/MWh' = CALCULATE ( [PLD médio R$/MWh], preco_mensal[id_subsistema] = "SE" )
+		formatString: "R$ "#,0
+		lineageTag: 027f4734-47f5-45fd-98d9-b59bc9df2692
+
+	measure 'CMO SE R$/MWh' = CALCULATE ( [CMO médio (preço) R$/MWh], preco_mensal[id_subsistema] = "SE" )
+		formatString: "R$ "#,0
+		lineageTag: f1af98d0-d206-4504-a22c-69d0bce4b867
+
+	measure 'Meses com PLD no piso' = CALCULATE ( DISTINCTCOUNT ( preco_mensal[mes] ), preco_mensal[pld_no_piso] = TRUE () )
+		formatString: 0 "meses"
+		lineageTag: 591b40c9-774f-40b1-b62c-6babbd7aec1a
+
+	measure 'GSF aproximado' = DIVIDE ( SUM ( gsf_mensal[hidraulica_mwmed] ), SUM ( gsf_mensal[gf_mre_mwmed] ) )
+		formatString: 0.00
+		lineageTag: d714bcdd-ce45-4422-ae65-c9ec773f9570
+
+	measure 'Resultado do mês R$ mi' = SUM ( portfolio_mensal[resultado_rs_mi] )
+		formatString: """R$ ""0.00"" mi"""
+		lineageTag: 86358ac4-def2-49c0-aed8-514853a2cc2e
+
+	measure 'Resultado médio mensal R$ mi' = AVERAGEX ( VALUES ( portfolio_mensal[mes] ), [Resultado do mês R$ mi] )
+		formatString: """R$ ""0.00"" mi"""
+		lineageTag: ca2d27bb-33d3-4771-be8c-854f04e7ec8b
+
+	measure 'Desvio padrão mensal R$ mi' = STDEVX.S ( VALUES ( portfolio_mensal[mes] ), [Resultado do mês R$ mi] )
+		formatString: """R$ ""0.00"" mi"""
+		lineageTag: 437ce37b-412c-4b54-87c3-c6e19cacfad1
+
+	measure 'VaR 95% R$ mi' = PERCENTILEX.INC ( VALUES ( portfolio_mensal[mes] ), [Resultado do mês R$ mi], 0.05 )
+		formatString: """R$ ""0.00"" mi"""
+		lineageTag: 7149ef44-6f46-4617-9714-7104e7dda4fb
+
+	measure 'Desvio padrão juntas R$ mi' = CALCULATE ( [Desvio padrão mensal R$ mi], portfolio_mensal[carteira] = "Hídrica + eólica" )
+		formatString: 0.00
+		lineageTag: eba6295f-e2cc-4778-bf23-4edb88555940
+
+	measure 'Desvio padrão separadas R$ mi' = CALCULATE ( [Desvio padrão mensal R$ mi], portfolio_mensal[carteira] = "Só eólica" ) + CALCULATE ( [Desvio padrão mensal R$ mi], portfolio_mensal[carteira] = "Só hídrica" )
+		formatString: 0.00
+		lineageTag: 884b154e-6479-4706-ad84-ca497013a9c6
+
+	measure 'Correlação vento × GSF' = VAR _t = cenarios_mensais VAR _mx = AVERAGEX ( _t, cenarios_mensais[fc_potencial] ) VAR _my = AVERAGEX ( _t, cenarios_mensais[gsf] ) VAR _cov = SUMX ( _t, ( cenarios_mensais[fc_potencial] - _mx ) * ( cenarios_mensais[gsf] - _my ) ) VAR _sx = SQRT ( SUMX ( _t, ( cenarios_mensais[fc_potencial] - _mx ) ^ 2 ) ) VAR _sy = SQRT ( SUMX ( _t, ( cenarios_mensais[gsf] - _my ) ^ 2 ) ) RETURN DIVIDE ( _cov, _sx * _sy )
+		formatString: 0.00
+		lineageTag: 92144a86-7d13-4e32-a0cd-7c3c7bfa9ef9
+
+	measure 'GSF do cenário' = AVERAGE ( cenarios_mensais[gsf] )
+		formatString: 0.00
+		lineageTag: caa3f3aa-917e-47e5-96c3-c946a13dd6b7
+
+	measure 'Fator de capacidade eólico NE' = AVERAGE ( cenarios_mensais[fc_potencial] )
+		formatString: 0.00
+		lineageTag: a9eac805-4712-45c5-8343-8c100e25227b
+
+	measure 'Expansão PDE 2025-2035 GW' = CALCULATE ( SUM ( pde_capacidade[capacidade_gw] ), pde_capacidade[ano] = 2035 ) - CALCULATE ( SUM ( pde_capacidade[capacidade_gw] ), pde_capacidade[ano] = 2025 )
+		formatString: 0.0
+		lineageTag: 3a88f4c2-a7eb-442d-b437-29efff04ae25
+
+	measure 'PLD central R$/MWh' = AVERAGE ( curva_expectativa[pld_central] )
+		formatString: "R$ "#,0
+		lineageTag: 3fed29cf-769b-451b-a5a2-a1705949f553
+
+	measure 'PLD cenário seco R$/MWh' = AVERAGE ( curva_expectativa[pld_seco] )
+		formatString: "R$ "#,0
+		lineageTag: f426d7d7-d76d-4643-bf97-9f7af71a03cf
+
+	measure 'PLD cenário úmido R$/MWh' = AVERAGE ( curva_expectativa[pld_umido] )
+		formatString: "R$ "#,0
+		lineageTag: 25db7801-4fea-4145-8704-216cc0399ad8
+
+	measure 'Erro médio da curva R$/MWh' = AVERAGEX ( backtest_curva, ABS ( backtest_curva[pld_central] - backtest_curva[pld_realizado] ) )
+		formatString: "R$ "#,0
+		lineageTag: 6ab668c3-3986-4166-bfd0-5a4aa0117f00
+
+	measure 'Erro médio da persistência R$/MWh' = AVERAGEX ( backtest_curva, ABS ( backtest_curva[pld_persistencia] - backtest_curva[pld_realizado] ) )
+		formatString: "R$ "#,0
+		lineageTag: 6ad31d32-695a-43d7-8ce2-505aa391e344
+
+	measure '% dentro da faixa' = DIVIDE ( COUNTROWS ( FILTER ( backtest_curva, backtest_curva[pld_realizado] >= backtest_curva[pld_umido] && backtest_curva[pld_realizado] <= backtest_curva[pld_seco] ) ), COUNTROWS ( backtest_curva ) )
+		formatString: 0%
+		lineageTag: 446b2713-d592-4175-8c89-be51a2cc0fdc
+
+	column 'Coluna 1'
+		dataType: string
+		isHidden
+		lineageTag: 0c694cef-b595-4a05-82c6-995976f9fb48
+		summarizeBy: none
+		sourceColumn: Coluna 1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Coluna 1", type text}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

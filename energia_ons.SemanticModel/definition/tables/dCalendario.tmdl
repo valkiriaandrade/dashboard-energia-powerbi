@@ -1,0 +1,63 @@
+table dCalendario
+	lineageTag: f8a2b5c8-89f5-4822-bfbe-1aa6a4626b5f
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: f9ee23d0-5815-4a7a-bccc-b824a8491e05
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ano
+		formatString: 0
+		lineageTag: a53c281c-5eb1-4daf-8e1d-f753a17f6e25
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Ano]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MesNum
+		formatString: 0
+		lineageTag: e0a92bac-70d3-4529-a126-f77b6d456b08
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [MesNum]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		lineageTag: 7d7d28f4-673c-4068-9aa4-667b1a3d4698
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes]
+		sortByColumn: MesNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnoMes
+		lineageTag: 681ef821-57dc-48ea-a444-0f55488d6874
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [AnoMes]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCalendario = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2000, 1, 1 ), DATE ( 2027, 12, 31 ) ),
+				    "Ano", YEAR ( [Date] ),
+				    "MesNum", MONTH ( [Date] ),
+				    "Mes", FORMAT ( [Date], "mmm" ),
+				    "AnoMes", FORMAT ( [Date], "yyyy-mm" )
+				)
+
+	annotation PBI_Id = e5fc4dba78ec4a96977c235ece87ea06
+

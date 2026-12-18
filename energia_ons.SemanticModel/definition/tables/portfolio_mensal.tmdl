@@ -1,0 +1,67 @@
+table portfolio_mensal
+	lineageTag: 1a81fa5c-f32f-4089-82d9-e0fb833ea820
+
+	column mes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 2a86b467-18a7-408e-bf3d-785ea910dcf3
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column carteira
+		dataType: string
+		lineageTag: 9a146503-a5ea-40bf-9b0d-466f4be87494
+		summarizeBy: none
+		sourceColumn: carteira
+
+		annotation SummarizationSetBy = Automatic
+
+	column receita_contrato_rs_mi
+		dataType: double
+		lineageTag: 2a476f39-50e5-4490-92ef-18546f304e77
+		summarizeBy: sum
+		sourceColumn: receita_contrato_rs_mi
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column liquidacao_rs_mi
+		dataType: double
+		lineageTag: 9546b722-9f90-432b-b0ec-a05e0644eac0
+		summarizeBy: sum
+		sourceColumn: liquidacao_rs_mi
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column resultado_rs_mi
+		dataType: double
+		lineageTag: e2adf126-9ca5-43ad-9972-611426317f80
+		summarizeBy: sum
+		sourceColumn: resultado_rs_mi
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition portfolio_mensal = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\dados\dashboard-energia-powerbi\dados\energia_ons.xlsx"), null, true),
+				    portfolio_mensal_Sheet = Fonte{[Item="portfolio_mensal",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(portfolio_mensal_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"mes", type date}, {"carteira", type text}, {"receita_contrato_rs_mi", type number}, {"liquidacao_rs_mi", type number}, {"resultado_rs_mi", type number}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

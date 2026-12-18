@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "pagina1_matriz",
+    "pagina2_hidrologia",
+    "pagina3_curtailment",
+    "pagina4_curva_pato",
+    "pagina5_preco_gsf",
+    "pagina6_risco",
+    "pagina7_expectativa"
+  ],
+  "activePageName": "pagina1_matriz"
+}

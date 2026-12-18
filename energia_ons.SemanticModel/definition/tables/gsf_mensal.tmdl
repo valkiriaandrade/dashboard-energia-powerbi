@@ -1,0 +1,65 @@
+table gsf_mensal
+	lineageTag: 612b71a1-a4e1-400a-8bec-631e392be5da
+
+	column id_subsistema
+		dataType: string
+		lineageTag: 768cfcd1-28c6-4770-b123-3afe51572d25
+		summarizeBy: none
+		sourceColumn: id_subsistema
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: d3c2b84a-a239-4f3a-b5a1-263cbb159718
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column hidraulica_mwmed
+		dataType: int64
+		formatString: 0
+		lineageTag: f8b5e080-cbd0-421e-9d46-170246039c0d
+		summarizeBy: sum
+		sourceColumn: hidraulica_mwmed
+
+		annotation SummarizationSetBy = Automatic
+
+	column gf_mre_mwmed
+		dataType: int64
+		formatString: 0
+		lineageTag: 4ea726a5-e502-4864-ad4a-b9f3c952d204
+		summarizeBy: sum
+		sourceColumn: gf_mre_mwmed
+
+		annotation SummarizationSetBy = Automatic
+
+	column gsf_aprox
+		dataType: double
+		lineageTag: 5c7e24a0-588c-4480-bada-86e73d0463c1
+		summarizeBy: sum
+		sourceColumn: gsf_aprox
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition gsf_mensal = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\dados\dashboard-energia-powerbi\dados\energia_ons.xlsx"), null, true),
+				    gsf_mensal_Sheet = Fonte{[Item="gsf_mensal",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(gsf_mensal_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id_subsistema", type text}, {"mes", type date}, {"hidraulica_mwmed", Int64.Type}, {"gf_mre_mwmed", Int64.Type}, {"gsf_aprox", type number}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

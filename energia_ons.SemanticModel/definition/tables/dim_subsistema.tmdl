@@ -1,0 +1,35 @@
+table dim_subsistema
+	lineageTag: e225df68-a284-4148-bee6-4cf5166025d6
+
+	column id_subsistema
+		dataType: string
+		lineageTag: 0f5842fb-3eee-43fd-bb08-3a3d897262e2
+		summarizeBy: none
+		sourceColumn: id_subsistema
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_subsistema
+		dataType: string
+		lineageTag: 21505a1b-bf0f-4697-9a53-f82c315d1885
+		summarizeBy: none
+		sourceColumn: nome_subsistema
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_subsistema = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\dados\dashboard-energia-powerbi\dados\energia_ons.xlsx"), null, true),
+				    dim_subsistema_Sheet = Fonte{[Item="dim_subsistema",Kind="Sheet"]}[Data],
+				    #"Tipo Alterado" = Table.TransformColumnTypes(dim_subsistema_Sheet,{{"Column1", type text}, {"Column2", type text}}),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(#"Tipo Alterado", [PromoteAllScalars=true]),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id_subsistema", type text}, {"nome_subsistema", type text}})
+				in
+				    #"Tipo Alterado1"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navegação
+

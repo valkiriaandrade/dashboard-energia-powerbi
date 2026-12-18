@@ -1,0 +1,70 @@
+table perfil_horario
+	lineageTag: 9ddaad5c-15b5-46f7-8761-2f16611dfdc6
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: e9f3410a-c984-4a8c-94bb-4302967a6741
+		summarizeBy: sum
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column hora
+		dataType: int64
+		formatString: 0
+		lineageTag: d9ef32bf-70b5-4a20-bf6f-9161ac6ed3e5
+		summarizeBy: sum
+		sourceColumn: hora
+
+		annotation SummarizationSetBy = Automatic
+
+	column carga_mw
+		dataType: int64
+		formatString: 0
+		lineageTag: 883e32fd-0ccb-4f15-9ff8-b18d278ef99f
+		summarizeBy: sum
+		sourceColumn: carga_mw
+
+		annotation SummarizationSetBy = Automatic
+
+	column solar_mw
+		dataType: int64
+		formatString: 0
+		lineageTag: bf5024a8-5c6e-4ae2-a8e5-3c3af8135bbc
+		summarizeBy: sum
+		sourceColumn: solar_mw
+
+		annotation SummarizationSetBy = Automatic
+
+	column eolica_mw
+		dataType: int64
+		formatString: 0
+		lineageTag: 36269d35-d9f5-41d9-832b-a11eaf603cac
+		summarizeBy: sum
+		sourceColumn: eolica_mw
+
+		annotation SummarizationSetBy = Automatic
+
+	column carga_liquida_mw
+		dataType: int64
+		formatString: 0
+		lineageTag: 2e12e2b1-9e1f-48c4-af4a-1c06a0f77615
+		summarizeBy: sum
+		sourceColumn: carga_liquida_mw
+
+		annotation SummarizationSetBy = Automatic
+
+	partition perfil_horario = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\dados\dashboard-energia-powerbi\dados\energia_ons.xlsx"), null, true),
+				    perfil_horario_Sheet = Fonte{[Item="perfil_horario",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(perfil_horario_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"ano", Int64.Type}, {"hora", Int64.Type}, {"carga_mw", Int64.Type}, {"solar_mw", Int64.Type}, {"eolica_mw", Int64.Type}, {"carga_liquida_mw", Int64.Type}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

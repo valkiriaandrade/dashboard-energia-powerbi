@@ -1,0 +1,195 @@
+// =====================================================================
+// Medidas DAX do painel "Energia no SIN"
+// Crie uma tabela vazia chamada _Medidas (Página Inicial > Inserir dados > Carregar)
+// e cole cada medida com Nova medida. Uma medida = um bloco abaixo.
+// =====================================================================
+
+// ---------- TABELA CALENDÁRIO (Modelagem > Nova tabela) ----------
+dCalendario =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2000, 1, 1 ), DATE ( 2027, 12, 31 ) ),
+    "Ano", YEAR ( [Date] ),
+    "MesNum", MONTH ( [Date] ),
+    "Mes", FORMAT ( [Date], "mmm" ),
+    "AnoMes", FORMAT ( [Date], "yyyy-mm" )
+)
+// Depois: marcar como tabela de datas (Ferramentas de tabela > Marcar como tabela de datas)
+// e classificar a coluna Mes pela coluna MesNum.
+
+
+// ---------- PÁGINA 1: MATRIZ E EXPANSÃO ----------
+Hidráulica GWh = SUM ( painel_mensal[hidraulica_gwh] )
+Térmica GWh    = SUM ( painel_mensal[termica_gwh] )
+Eólica GWh     = SUM ( painel_mensal[eolica_gwh] )
+Solar GWh      = SUM ( painel_mensal[solar_gwh] )
+
+Geração total GWh =
+[Hidráulica GWh] + [Térmica GWh] + [Eólica GWh] + [Solar GWh]
+
+% Eólica + Solar =
+DIVIDE ( [Eólica GWh] + [Solar GWh], [Geração total GWh] )
+
+% Hidráulica = DIVIDE ( [Hidráulica GWh], [Geração total GWh] )
+% Térmica    = DIVIDE ( [Térmica GWh], [Geração total GWh] )
+
+Carga GWh = SUM ( painel_mensal[carga_gwh] )
+
+// carga média do SIN: soma os subsistemas em cada mês e tira a média dos meses
+Carga MWmed =
+AVERAGEX (
+    VALUES ( painel_mensal[mes] ),
+    CALCULATE ( SUM ( painel_mensal[carga_mwmed] ) )
+)
+
+Carga ano anterior GWh =
+CALCULATE ( [Carga GWh], SAMEPERIODLASTYEAR ( dCalendario[Date] ) )
+
+Crescimento da carga % =
+DIVIDE ( [Carga GWh] - [Carga ano anterior GWh], [Carga ano anterior GWh] )
+
+MW adicionados = SUM ( expansao_capacidade[mw_adicionado] )
+MW acumulados  = SUM ( expansao_capacidade[mw_acumulado] )
+
+
+// ---------- PÁGINA 2: HIDROLOGIA E PREÇO ----------
+// (use com o filtro de subsistema: EAR e CMO são por subsistema)
+EAR fim do mês %   = AVERAGE ( painel_mensal[ear_pct_fim_mes] ) / 100
+ENA % MLT          = AVERAGE ( painel_mensal[ena_pct_mlt] ) / 100
+CMO médio R$/MWh   = AVERAGE ( painel_mensal[cmo_medio_rs_mwh] )
+
+// participação térmica = termômetro do custo de um ano seco
+Despacho térmico % = [% Térmica]
+
+
+// ---------- PÁGINA 3: CURTAILMENT ----------
+Corte GWh   = SUM ( curtailment_usina_mes[corte_gwh] )
+Gerado GWh  = SUM ( curtailment_usina_mes[geracao_gwh] )
+
+// energia que a usina teria gerado sem a ordem de corte
+Geração possível GWh = [Gerado GWh] + [Corte GWh]
+
+% Corte = DIVIDE ( [Corte GWh], [Geração possível GWh] )
+
+% Corte energético =
+DIVIDE ( SUM ( curtailment_usina_mes[corte_energetico_gwh] ), [Corte GWh] )
+
+% Corte confiabilidade =
+DIVIDE ( SUM ( curtailment_usina_mes[corte_confiabilidade_gwh] ), [Corte GWh] )
+
+% Corte externo (rede) =
+DIVIDE ( SUM ( curtailment_usina_mes[corte_eletrico_gwh] ), [Corte GWh] )
+
+Corte acumulado no ano GWh =
+TOTALYTD ( [Corte GWh], dCalendario[Date] )
+
+Ranking usina por corte =
+RANKX ( ALL ( curtailment_usina_mes[nom_usina] ), [Corte GWh], , DESC, DENSE )
+
+
+// ---------- PÁGINA 4: CURVA DO PATO ----------
+Carga líquida MW = AVERAGE ( perfil_horario[carga_liquida_mw] )
+Carga MW (hora)  = AVERAGE ( perfil_horario[carga_mw] )
+Solar MW (hora)  = AVERAGE ( perfil_horario[solar_mw] )
+
+Rampa 16h-19h MW =
+CALCULATE ( [Carga líquida MW], perfil_horario[hora] = 19 )
+    - CALCULATE ( [Carga líquida MW], perfil_horario[hora] = 16 )
+
+
+// ---------- PÁGINA 5: PREÇO DE LIQUIDAÇÃO E RISCO HIDROLÓGICO (CCEE) ----------
+// Tabelas preco_mensal e gsf_mensal; ligue as duas a dCalendario[Date] (mes)
+// e a dim_subsistema[id_subsistema].
+PLD médio R$/MWh = AVERAGE ( preco_mensal[pld_rs_mwh] )
+CMO médio (preço) R$/MWh = AVERAGE ( preco_mensal[cmo_medio_rs_mwh] )
+
+Spread PLD − CMO = [PLD médio R$/MWh] - [CMO médio (preço) R$/MWh]
+
+Meses com PLD no piso =
+CALCULATE (
+    DISTINCTCOUNT ( preco_mensal[mes] ),
+    preco_mensal[pld_no_piso] = TRUE ()
+)
+
+// GSF aproximado: soma antes de dividir (média de razões daria peso igual
+// a subsistemas de tamanhos muito diferentes)
+GSF aproximado =
+DIVIDE (
+    SUM ( gsf_mensal[hidraulica_mwmed] ),
+    SUM ( gsf_mensal[gf_mre_mwmed] )
+)
+
+GSF abaixo de 1? = IF ( [GSF aproximado] < 1, "Déficit", "Superávit" )
+
+
+// ---------- PÁGINA 6: RISCO E PORTFÓLIO ----------
+// Tabelas portfolio_mensal (carteira × mês, R$ milhões), cenarios_mensais
+// (mês: PLD SE/NE, GSF, fator de capacidade eólico) e pde_capacidade (EPE).
+// Ligue portfolio_mensal[mes] e cenarios_mensais[mes] a dCalendario[Date].
+// pde_capacidade fica solta (grão ano × fonte, horizonte até 2035).
+
+Resultado do mês R$ mi = SUM ( portfolio_mensal[resultado_rs_mi] )
+
+Resultado médio mensal R$ mi =
+AVERAGEX ( VALUES ( portfolio_mensal[mes] ), [Resultado do mês R$ mi] )
+
+Desvio padrão mensal R$ mi =
+STDEVX.S ( VALUES ( portfolio_mensal[mes] ), [Resultado do mês R$ mi] )
+
+// Coeficiente de variação: risco por real de resultado esperado
+CV do resultado = DIVIDE ( [Desvio padrão mensal R$ mi], [Resultado médio mensal R$ mi] )
+
+// VaR 95% por simulação histórica: o resultado que só é pior em 5% dos meses
+VaR 95% R$ mi =
+PERCENTILEX.INC ( VALUES ( portfolio_mensal[mes] ), [Resultado do mês R$ mi], 0.05 )
+
+// CVaR 95% (Expected Shortfall): a média dos meses abaixo do VaR
+CVaR 95% R$ mi =
+VAR _var = [VaR 95% R$ mi]
+RETURN
+    AVERAGEX (
+        FILTER ( VALUES ( portfolio_mensal[mes] ), [Resultado do mês R$ mi] <= _var ),
+        [Resultado do mês R$ mi]
+    )
+
+Pior mês R$ mi = MINX ( VALUES ( portfolio_mensal[mes] ), [Resultado do mês R$ mi] )
+
+// Correlação de Pearson entre o fator de capacidade eólico e o GSF.
+// Negativa = complementaridade: venta mais justamente quando chove menos.
+Correlação vento × GSF =
+VAR _t = cenarios_mensais
+VAR _mx = AVERAGEX ( _t, cenarios_mensais[fc_potencial] )
+VAR _my = AVERAGEX ( _t, cenarios_mensais[gsf] )
+VAR _cov = SUMX ( _t, ( cenarios_mensais[fc_potencial] - _mx ) * ( cenarios_mensais[gsf] - _my ) )
+VAR _sx = SQRT ( SUMX ( _t, ( cenarios_mensais[fc_potencial] - _mx ) ^ 2 ) )
+VAR _sy = SQRT ( SUMX ( _t, ( cenarios_mensais[gsf] - _my ) ^ 2 ) )
+RETURN DIVIDE ( _cov, _sx * _sy )
+
+Spread PLD SE − NE = AVERAGE ( cenarios_mensais[pld_se] ) - AVERAGE ( cenarios_mensais[pld_ne] )
+
+Capacidade PDE GW = SUM ( pde_capacidade[capacidade_gw] )
+
+
+// ---------- PÁGINA 7: CURVA DE EXPECTATIVA DO PLD ----------
+// Tabelas curva_expectativa (12 meses à frente, SE) e backtest_curva
+// (a curva refeita em cada mês de 2022 a 2025 e comparada com o realizado).
+// Ligue curva_expectativa[mes_alvo] a dCalendario[Date].
+// Gráfico: linha do PLD realizado (preco_mensal, SE) + linhas úmido/central/seco.
+
+PLD central R$/MWh = AVERAGE ( curva_expectativa[pld_central] )
+PLD cenário seco R$/MWh = AVERAGE ( curva_expectativa[pld_seco] )
+PLD cenário úmido R$/MWh = AVERAGE ( curva_expectativa[pld_umido] )
+
+Erro médio da curva R$/MWh =
+AVERAGEX ( backtest_curva, ABS ( backtest_curva[pld_central] - backtest_curva[pld_realizado] ) )
+
+Erro médio da persistência R$/MWh =
+AVERAGEX ( backtest_curva, ABS ( backtest_curva[pld_persistencia] - backtest_curva[pld_realizado] ) )
+
+// Calibração: em quantos % dos casos o PLD realizado caiu entre úmido e seco
+% dentro da faixa =
+DIVIDE (
+    COUNTROWS ( FILTER ( backtest_curva,
+        backtest_curva[pld_realizado] >= backtest_curva[pld_umido]
+            && backtest_curva[pld_realizado] <= backtest_curva[pld_seco] ) ),
+    COUNTROWS ( backtest_curva )
+)

@@ -1,0 +1,44 @@
+relationship d0c75ba0-03b0-4acf-61f9-7ddb07ae41d4
+	fromColumn: painel_mensal.mes
+	toColumn: dCalendario.Date
+
+relationship 2dc2c769-af46-25fd-b05c-0bad0345a54f
+	fromColumn: curtailment_usina_mes.mes
+	toColumn: dCalendario.Date
+
+relationship 7a37dd88-34e9-33cf-5256-0b03f6677bd3
+	fromColumn: preco_mensal.mes
+	toColumn: dCalendario.Date
+
+relationship 893f7f3f-4996-46b8-b3a9-ef71a72c980b
+	fromColumn: gsf_mensal.mes
+	toColumn: dCalendario.Date
+
+relationship 713754de-c584-0b2b-749b-ae9b16d71339
+	fromColumn: cenarios_mensais.mes
+	toColumn: dCalendario.Date
+
+relationship cda14f41-3aa4-5c54-34b1-5c0081467f8f
+	fromColumn: portfolio_mensal.mes
+	toColumn: dCalendario.Date
+
+relationship ff95570c-9a98-b979-3d1c-6594b0ec6236
+	fromColumn: curva_expectativa.mes_alvo
+	toColumn: dCalendario.Date
+
+relationship AutoDetected_9e063bff-dc2c-4dca-ae85-f8df5fb24f84
+	fromColumn: curtailment_usina_mes.id_subsistema
+	toColumn: dim_subsistema.id_subsistema
+
+relationship AutoDetected_68ca9fac-68f4-47d9-8163-33116475876b
+	fromColumn: gsf_mensal.id_subsistema
+	toColumn: dim_subsistema.id_subsistema
+
+relationship AutoDetected_90f2e4ad-7902-45a9-9db4-9478123402b4
+	fromColumn: painel_mensal.id_subsistema
+	toColumn: dim_subsistema.id_subsistema
+
+relationship AutoDetected_1d9f9ee1-5d6f-4b68-ae69-617bb7ad1627
+	fromColumn: preco_mensal.id_subsistema
+	toColumn: dim_subsistema.id_subsistema
+

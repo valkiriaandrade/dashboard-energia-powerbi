@@ -1,0 +1,120 @@
+table curva_expectativa
+	lineageTag: 7d63ccec-c73e-429f-804f-86cf1186e0ea
+
+	column origem
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 5c8d9ecf-fdc9-47cb-b81c-a9783badc66d
+		summarizeBy: none
+		sourceColumn: origem
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column mes_alvo
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 4bd6ef8e-3348-4108-84f7-53dcff4a111d
+		summarizeBy: none
+		sourceColumn: mes_alvo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column horizonte
+		dataType: int64
+		formatString: 0
+		lineageTag: b1e854e5-c096-4b7a-b7a5-f44b065e2094
+		summarizeBy: sum
+		sourceColumn: horizonte
+
+		annotation SummarizationSetBy = Automatic
+
+	column simulacoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 87bd1ee9-ed78-48f7-858c-e8615afcc555
+		summarizeBy: sum
+		sourceColumn: simulacoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column ear_p10
+		dataType: double
+		lineageTag: e8a09de4-d564-4e28-ae1f-afffa0cb6203
+		summarizeBy: sum
+		sourceColumn: ear_p10
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ear_p50
+		dataType: double
+		lineageTag: 75869487-73d3-4a87-a2d8-da1bcbf3267f
+		summarizeBy: sum
+		sourceColumn: ear_p50
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ear_p90
+		dataType: double
+		lineageTag: 638b9316-44ea-4a28-bce6-b08d63b8f403
+		summarizeBy: sum
+		sourceColumn: ear_p90
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pld_umido
+		dataType: double
+		lineageTag: e6af72e4-cf23-4f31-9982-90accfdd310d
+		summarizeBy: sum
+		sourceColumn: pld_umido
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pld_central
+		dataType: double
+		lineageTag: d728b790-7638-4449-9fe3-edcb903f8df7
+		summarizeBy: sum
+		sourceColumn: pld_central
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pld_seco
+		dataType: double
+		lineageTag: c65df4b8-46de-4621-a5ea-72970ffd2d25
+		summarizeBy: sum
+		sourceColumn: pld_seco
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition curva_expectativa = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\dados\dashboard-energia-powerbi\dados\energia_ons.xlsx"), null, true),
+				    curva_expectativa_Sheet = Fonte{[Item="curva_expectativa",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(curva_expectativa_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"origem", type date}, {"mes_alvo", type date}, {"horizonte", Int64.Type}, {"simulacoes", Int64.Type}, {"ear_p10", type number}, {"ear_p50", type number}, {"ear_p90", type number}, {"pld_umido", type number}, {"pld_central", type number}, {"pld_seco", type number}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

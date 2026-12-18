@@ -1,0 +1,148 @@
+table painel_mensal
+	lineageTag: 3f48ef5f-9288-4f8b-856e-ddff0fda9b2f
+
+	column id_subsistema
+		dataType: string
+		lineageTag: add59b35-70fd-416c-8dcd-627dfbde632a
+		summarizeBy: none
+		sourceColumn: id_subsistema
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_subsistema
+		dataType: string
+		lineageTag: 6aee77a8-6bea-427b-9681-b18343dab959
+		summarizeBy: none
+		sourceColumn: nome_subsistema
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 03e1bb92-91cb-4243-9781-9530d83805ad
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column hidraulica_gwh
+		dataType: double
+		lineageTag: 10dcde5a-a813-49e6-88d2-32537e28c196
+		summarizeBy: sum
+		sourceColumn: hidraulica_gwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column termica_gwh
+		dataType: double
+		lineageTag: 25db5322-a5b2-4fb3-9e58-e400d1310485
+		summarizeBy: sum
+		sourceColumn: termica_gwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eolica_gwh
+		dataType: int64
+		formatString: 0
+		lineageTag: 0068c00d-92bc-486e-9547-d8111dd8288e
+		summarizeBy: sum
+		sourceColumn: eolica_gwh
+
+		annotation SummarizationSetBy = Automatic
+
+	column solar_gwh
+		dataType: int64
+		formatString: 0
+		lineageTag: 0623db49-7fbe-4a71-a82e-b9c2e01bcc7e
+		summarizeBy: sum
+		sourceColumn: solar_gwh
+
+		annotation SummarizationSetBy = Automatic
+
+	column carga_gwh
+		dataType: double
+		lineageTag: 3022d54b-b6c3-4db7-84c8-51049256323b
+		summarizeBy: sum
+		sourceColumn: carga_gwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column carga_mwmed
+		dataType: int64
+		formatString: 0
+		lineageTag: b8fa9432-5843-4e51-9df9-573af5f52e6c
+		summarizeBy: sum
+		sourceColumn: carga_mwmed
+
+		annotation SummarizationSetBy = Automatic
+
+	column carga_max_horaria_mw
+		dataType: int64
+		formatString: 0
+		lineageTag: 7714d1aa-8860-42ef-894a-e701b4ace139
+		summarizeBy: sum
+		sourceColumn: carga_max_horaria_mw
+
+		annotation SummarizationSetBy = Automatic
+
+	column ena_mwmed
+		dataType: int64
+		formatString: 0
+		lineageTag: 5ca82fed-2e02-4445-b116-7ddc16886767
+		summarizeBy: sum
+		sourceColumn: ena_mwmed
+
+		annotation SummarizationSetBy = Automatic
+
+	column ena_pct_mlt
+		dataType: double
+		lineageTag: 8104e7d7-94f5-4240-ac0b-a1b61f3f88ca
+		summarizeBy: sum
+		sourceColumn: ena_pct_mlt
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ear_pct_fim_mes
+		dataType: double
+		lineageTag: e712ccf6-f277-4f8e-b685-56f1575dbfe3
+		summarizeBy: sum
+		sourceColumn: ear_pct_fim_mes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cmo_medio_rs_mwh
+		dataType: double
+		lineageTag: f868ccdb-fe79-4a23-9377-201069359e94
+		summarizeBy: none
+		sourceColumn: cmo_medio_rs_mwh
+
+		annotation SummarizationSetBy = Automatic
+
+	partition painel_mensal = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\dados\dashboard-energia-powerbi\dados\energia_ons.xlsx"), null, true),
+				    painel_mensal_Sheet = Fonte{[Item="painel_mensal",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(painel_mensal_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"id_subsistema", type text}, {"nome_subsistema", type text}, {"mes", type date}, {"hidraulica_gwh", type number}, {"termica_gwh", type number}, {"eolica_gwh", Int64.Type}, {"solar_gwh", Int64.Type}, {"carga_gwh", type number}, {"carga_mwmed", Int64.Type}, {"carga_max_horaria_mw", Int64.Type}, {"ena_mwmed", Int64.Type}, {"ena_pct_mlt", type number}, {"ear_pct_fim_mes", type number}, {"cmo_medio_rs_mwh", type number}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

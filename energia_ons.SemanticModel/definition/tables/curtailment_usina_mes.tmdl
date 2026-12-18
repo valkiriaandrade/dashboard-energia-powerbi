@@ -1,0 +1,111 @@
+table curtailment_usina_mes
+	lineageTag: a7441e27-a810-4d3c-b53a-c78104a50562
+
+	column fonte
+		dataType: string
+		lineageTag: 644028da-1ee1-4523-8652-129c7daacade
+		summarizeBy: none
+		sourceColumn: fonte
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_subsistema
+		dataType: string
+		lineageTag: 1601b4ae-2076-46ff-8580-2b2459bcfa0a
+		summarizeBy: none
+		sourceColumn: id_subsistema
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_estado
+		dataType: string
+		lineageTag: c65f4d43-61c3-4eb1-9f6e-568fc3b241fc
+		summarizeBy: none
+		sourceColumn: id_estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column nom_usina
+		dataType: string
+		lineageTag: ba16a35e-2091-446c-8061-8f6320f572ce
+		summarizeBy: none
+		sourceColumn: nom_usina
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: e206da2a-216b-4d8a-aaf8-c169c035411c
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column geracao_gwh
+		dataType: double
+		lineageTag: 4d3a7e96-fa15-49b2-9f60-1eb1f376ed31
+		summarizeBy: sum
+		sourceColumn: geracao_gwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column corte_gwh
+		dataType: double
+		lineageTag: f1187f76-8906-4a11-94bd-18faf8305729
+		summarizeBy: sum
+		sourceColumn: corte_gwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column corte_energetico_gwh
+		dataType: double
+		lineageTag: d80967b0-add1-4380-a74f-61a5715878a8
+		summarizeBy: sum
+		sourceColumn: corte_energetico_gwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column corte_confiabilidade_gwh
+		dataType: double
+		lineageTag: 145db72b-0caf-4df0-ba45-0d2a67b2924e
+		summarizeBy: sum
+		sourceColumn: corte_confiabilidade_gwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column corte_eletrico_gwh
+		dataType: double
+		lineageTag: c9371118-859d-40e2-bcd6-ba0f768d2b28
+		summarizeBy: sum
+		sourceColumn: corte_eletrico_gwh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition curtailment_usina_mes = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\dados\dashboard-energia-powerbi\dados\energia_ons.xlsx"), null, true),
+				    curtailment_usina_mes_Sheet = Fonte{[Item="curtailment_usina_mes",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(curtailment_usina_mes_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"fonte", type text}, {"id_subsistema", type text}, {"id_estado", type text}, {"nom_usina", type text}, {"mes", type date}, {"geracao_gwh", type number}, {"corte_gwh", type number}, {"corte_energetico_gwh", type number}, {"corte_confiabilidade_gwh", type number}, {"corte_eletrico_gwh", type number}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

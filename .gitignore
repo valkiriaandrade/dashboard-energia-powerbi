@@ -1,0 +1,6 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+# o projeto .pbip é a fonte; o .pbix local fica desatualizado em relação a ele
+*.pbix
+__pycache__/
+*.pyc

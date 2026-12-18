@@ -1,0 +1,203 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 2658.39990234375,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 852.36163941535983,
+            "y": 40.25
+          },
+          "nodeIndex": "backtest_curva",
+          "nodeLineageTag": "b15c4fc9-c49b-4813-b6ec-8d24a7d5a7c4",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.1847511806298,
+            "y": 2.25
+          },
+          "nodeIndex": "cenarios_mensais",
+          "nodeLineageTag": "089a398c-5baf-4e10-8b4a-655def517445",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136.3616394153598,
+            "y": 26.25
+          },
+          "nodeIndex": "curtailment_usina_mes",
+          "nodeLineageTag": "a7441e27-a810-4d3c-b53a-c78104a50562",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420.3616394153598,
+            "y": 26.25
+          },
+          "nodeIndex": "curva_expectativa",
+          "nodeLineageTag": "7d63ccec-c73e-429f-804f-86cf1186e0ea",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704.3616394153598,
+            "y": 112.25
+          },
+          "nodeIndex": "dim_subsistema",
+          "nodeLineageTag": "e225df68-a284-4148-bee6-4cf5166025d6",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1988.3616394153598,
+            "y": 88.25
+          },
+          "nodeIndex": "expansao_capacidade",
+          "nodeLineageTag": "2ed22f1e-ac4d-4bff-88f7-ad4b9904a31c",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.36163941535983,
+            "y": 39.574992632435354
+          },
+          "nodeIndex": "gsf_mensal",
+          "nodeLineageTag": "612b71a1-a4e1-400a-8bec-631e392be5da",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2272.3616394153596,
+            "y": 26.25
+          },
+          "nodeIndex": "painel_mensal",
+          "nodeLineageTag": "3f48ef5f-9288-4f8b-856e-ddff0fda9b2f",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2556.3616394153596,
+            "y": 100.25
+          },
+          "nodeIndex": "pde_capacidade",
+          "nodeLineageTag": "372d5072-63a9-4c0a-ab1d-10f8f28b3e6a",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2840.3616394153596,
+            "y": 64.25
+          },
+          "nodeIndex": "perfil_horario",
+          "nodeLineageTag": "9ddaad5c-15b5-46f7-8761-2f16611dfdc6",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 7.3151091773422507
+          },
+          "nodeIndex": "portfolio_mensal",
+          "nodeLineageTag": "1a81fa5c-f32f-4089-82d9-e0fb833ea820",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3124.3616394153596,
+            "y": 64.25
+          },
+          "nodeIndex": "preco_mensal",
+          "nodeLineageTag": "84d4855f-49de-4ea8-854a-4e83e395ceda",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3358.3616394153596,
+            "y": 63.25
+          },
+          "nodeIndex": "dCalendario",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3592.3616394153596,
+            "y": 110.75
+          },
+          "nodeIndex": "_Medidas",
+          "nodeLineageTag": "e9a6810b-6f49-4961-ac4a-61cabe22c25a",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "p6_cartao3",
+  "position": {
+    "x": 1293.3333333333333,
+    "y": 100,
+    "z": 12,
+    "height": 150,
+    "width": 586.66666666666663,
+    "tabOrder": 12
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Desvio padrão juntas R$ mi"
+                }
+              },
+              "queryRef": "_Medidas.Desvio padrão juntas R$ mi",
+              "nativeQueryRef": "Desvio padrão juntas R$ mi",
+              "displayName": "Desvio padrão das usinas juntas (R$ mi/mês)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

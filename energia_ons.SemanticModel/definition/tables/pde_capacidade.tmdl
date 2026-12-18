@@ -1,0 +1,43 @@
+table pde_capacidade
+	lineageTag: 372d5072-63a9-4c0a-ab1d-10f8f28b3e6a
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 97a457b0-67de-49cc-8342-a56ce3a2b178
+		summarizeBy: sum
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column fonte
+		dataType: string
+		lineageTag: 72efd978-e99f-4efe-8ba3-c855531653a0
+		summarizeBy: none
+		sourceColumn: fonte
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacidade_gw
+		dataType: double
+		lineageTag: bb6bab9b-ae46-4235-9aee-28f0cd4e2c64
+		summarizeBy: sum
+		sourceColumn: capacidade_gw
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition pde_capacidade = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\dados\dashboard-energia-powerbi\dados\energia_ons.xlsx"), null, true),
+				    pde_capacidade_Sheet = Fonte{[Item="pde_capacidade",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(pde_capacidade_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"ano", Int64.Type}, {"fonte", type text}, {"capacidade_gw", type number}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_ResultType = Table
+

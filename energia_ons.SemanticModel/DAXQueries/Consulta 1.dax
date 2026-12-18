@@ -1,0 +1,23 @@
+DEFINE
+    MEASURE '_Medidas'[Hidráulica GWh] = SUM ( painel_mensal[hidraulica_gwh] )
+    MEASURE '_Medidas'[Térmica GWh] = SUM ( painel_mensal[termica_gwh] )
+    MEASURE '_Medidas'[Eólica GWh] = SUM ( painel_mensal[eolica_gwh] )
+    MEASURE '_Medidas'[Solar GWh] = SUM ( painel_mensal[solar_gwh] )
+    MEASURE '_Medidas'[Geração total GWh] = [Hidráulica GWh] + [Térmica GWh] + [Eólica GWh] + [Solar GWh]
+    MEASURE '_Medidas'[% Eólica + Solar] = DIVIDE ( [Eólica GWh] + [Solar GWh], [Geração total GWh] )
+    MEASURE '_Medidas'[% Hidráulica] = DIVIDE ( [Hidráulica GWh], [Geração total GWh] )
+    MEASURE '_Medidas'[% Térmica] = DIVIDE ( [Térmica GWh], [Geração total GWh] )
+    MEASURE '_Medidas'[Carga GWh] = SUM ( painel_mensal[carga_gwh] )
+    MEASURE '_Medidas'[Carga MWmed] = AVERAGEX ( VALUES ( painel_mensal[mes] ), CALCULATE ( SUM ( painel_mensal[carga_mwmed] ) ) )
+    MEASURE '_Medidas'[Carga ano anterior GWh] = CALCULATE ( [Carga GWh], SAMEPERIODLASTYEAR ( dCalendario[Date] ) )
+    MEASURE '_Medidas'[Crescimento da carga %] = DIVIDE ( [Carga GWh] - [Carga ano anterior GWh], [Carga ano anterior GWh] )
+    MEASURE '_Medidas'[MW adicionados] = SUM ( expansao_capacidade[mw_adicionado] )
+    MEASURE '_Medidas'[MW acumulados] = SUM ( expansao_capacidade[mw_acumulado] )
+EVALUATE
+    SUMMARIZECOLUMNS (
+        dCalendario[Ano],
+        FILTER ( ALL ( dCalendario[Ano] ), dCalendario[Ano] IN { 2024, 2025 } ),
+        "Eol+Sol", [% Eólica + Solar],
+        "Hidr", [% Hidráulica],
+        "Cresc carga", [Crescimento da carga %]
+    )
